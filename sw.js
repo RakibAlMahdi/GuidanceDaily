@@ -1,0 +1,4 @@
+const key='guidance-v2-words-1',files=['./','index.html','style.css','scene.svg','app.js','data.js','words.js','icon.png','small.png','manifest.webmanifest'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(names=>Promise.all(names.filter(n=>n!==key&&/^guidance-(1$|v2-words-)/.test(n)).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const req=e.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==location.origin||req.headers.has('range'))return;let file=files.find(f=>new URL(f,self.registration.scope).pathname===url.pathname);if(!file)return;e.respondWith(caches.open(key).then(async c=>(await c.match(file))||fetch(req)))})
